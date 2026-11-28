@@ -4,7 +4,7 @@
 {
     "name": "Auth JWT",
     "summary": "JWT bearer token authentication.",
-    "version": "20.0.1.0.2",
+    "version": "20.0.1.0.0",
     "license": "LGPL-3",
     "author": "ACSONE SA/NV, Open2S, Odoo Community Association (OCA)",
     "maintainers": ["sbidoul"],
