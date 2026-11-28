@@ -3,7 +3,7 @@
 
 import contextlib
 import time
-from unittest.mock import Mock
+from unittest.mock import Mock, patch
 
 import jwt
 
@@ -15,6 +15,7 @@ from odoo.tools.misc import DotDict
 
 from ..exceptions import (
     AmbiguousJwtValidator,
+    ConfigurationError,
     JwtValidatorNotFound,
     UnauthorizedCompositeJwtError,
     UnauthorizedInvalidToken,
@@ -485,3 +486,52 @@ class TestAuthMethod(TransactionCase):
             with self._mock_request(authorization=authorization) as request:
                 self.env["ir.http"]._auth_method_public_or_jwt_validator()
                 assert request.jwt_payload["aud"] == "me"
+
+    def test_decode_public_key(self):
+        with self._create_validator("pub_validator") as validator:
+            validator.write(
+                {
+                    "signature_type": "public_key",
+                    "public_key_jwk_uri": "http://example.com/jwks",
+                    "public_key_algorithm": "RS256",
+                }
+            )
+            token = self._create_token()
+            with (
+                patch.object(type(validator), "_get_key", return_value="secret"),
+                self.assertRaises(UnauthorizedInvalidToken),
+            ):
+                validator._decode(token)
+
+    def test_partner_id_strategy_email_missing_claim(self):
+        with self._create_validator("validator_no_email"):
+            token = self._create_token()
+            with self._mock_request(authorization="Bearer " + token) as request:
+                self.env["ir.http"]._auth_method_jwt_validator_no_email()
+                self.assertFalse(request.jwt_partner_id)
+
+    def test_partner_id_strategy_email_ambiguous(self):
+        self.env["res.partner"].create({"name": "P1", "email": "dup@example.com"})
+        self.env["res.partner"].create({"name": "P2", "email": "dup@example.com"})
+        with self._create_validator("validator_dup"):
+            token = self._create_token(email="dup@example.com")
+            with self._mock_request(authorization="Bearer " + token) as request:
+                self.env["ir.http"]._auth_method_jwt_validator_dup()
+                self.assertFalse(request.jwt_partner_id)
+
+    def test_unregister_auth_method_attribute_error(self):
+        with self._create_validator("val_attr") as validator:
+            if hasattr(self.env["ir.http"].__class__, "_auth_method_jwt_val_attr"):
+                delattr(self.env["ir.http"].__class__, "_auth_method_jwt_val_attr")
+            validator._unregister_auth_method()
+
+    def test_get_jwt_cookie_secret_error(self):
+        with (
+            self._create_validator("validator_no_secret") as validator,
+            patch.object(
+                type(self.env["ir.config_parameter"]), "get_str", return_value=""
+            ),
+            self.assertRaises(ConfigurationError),
+            mute_logger("odoo.addons.auth_jwt.models.auth_jwt_validator"),
+        ):
+            validator._get_jwt_cookie_secret()
