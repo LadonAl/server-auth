@@ -55,7 +55,14 @@ class TestRegisterHook(tests.HttpCase):
     def test_auth_method_exists(self):
         validator = self.env["auth.jwt.validator"].search([("name", "=", "demo")])
         self.assertEqual(len(validator), 1)
-        self.assertTrue(hasattr(self.env["ir.http"].__class__, "_auth_method_jwt_demo"))
+        IrHttp = self.env["ir.http"].__class__
+        self.assertTrue(hasattr(IrHttp, "_auth_method_jwt_demo"))
+        # the validators already in the database get their auth methods when
+        # the registry loads, not only when they are created
+        validator._unregister_auth_method()
+        self.assertFalse(hasattr(IrHttp, "_auth_method_jwt_demo"))
+        self.env["auth.jwt.validator"]._register_hook()
+        self.assertTrue(hasattr(IrHttp, "_auth_method_jwt_demo"))
 
 
 @tests.tagged("post_install", "-at_install")
