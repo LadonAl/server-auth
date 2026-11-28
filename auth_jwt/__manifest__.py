@@ -9,7 +9,7 @@
     "author": "ACSONE SA/NV, Open2S, Odoo Community Association (OCA)",
     "maintainers": ["sbidoul"],
     "website": "https://github.com/OCA/server-auth",
-    "depends": [],
+    "depends": ["base"],
     "external_dependencies": {"python": ["pyjwt", "cryptography"]},
     "data": ["security/ir.access.csv", "views/auth_jwt_validator_views.xml"],
     "demo": [],
