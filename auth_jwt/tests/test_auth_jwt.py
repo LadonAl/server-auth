@@ -136,6 +136,14 @@ class TestAuthMethod(TransactionCase):
                 self.env["ir.http"]._authenticate_explicit({"auth": "jwt_validator"})
                 self.assertEqual(request.jwt_payload["aud"], "me")
 
+    def test_authenticate_explicit_jwt_cookie_mode(self):
+        with self._create_validator("validator") as validator:
+            validator.write({"cookie_enabled": True, "cookie_name": "validator_cookie"})
+            authorization = "Bearer " + self._create_token()
+            with self._mock_request(authorization=authorization) as request:
+                self.env["ir.http"]._authenticate_explicit({"auth": "jwt_validator"})
+                request.future_response.set_cookie.assert_called_once()
+
     def test_authenticate_explicit_public_or_jwt(self):
         with self._create_validator("validator"):
             routing = {"auth": "public_or_jwt_validator"}
