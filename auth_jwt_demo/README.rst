@@ -95,10 +95,10 @@ Authors
 Contributors
 ------------
 
--  Stéphane Bidoul <stephane.bidoul@acsone.eu>
--  `Studio73 <https://www.studio73.es>`__:
+- Stéphane Bidoul <stephane.bidoul@acsone.eu>
+- `Studio73 <https://www.studio73.es>`__:
 
-   -  Pablo Cortés
+  - Pablo Cortés
 
 Maintainers
 -----------
