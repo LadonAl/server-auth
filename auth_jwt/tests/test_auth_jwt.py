@@ -128,6 +128,25 @@ class TestAuthMethod(TransactionCase):
             with self._mock_request(authorization=authorization):
                 self.env["ir.http"]._auth_method_jwt_validator()
 
+    def test_authenticate_explicit_jwt(self):
+        # core calls _auth_method_<auth>(routing) since 20.0
+        with self._create_validator("validator"):
+            authorization = "Bearer " + self._create_token()
+            with self._mock_request(authorization=authorization) as request:
+                self.env["ir.http"]._authenticate_explicit({"auth": "jwt_validator"})
+                self.assertEqual(request.jwt_payload["aud"], "me")
+
+    def test_authenticate_explicit_public_or_jwt(self):
+        with self._create_validator("validator"):
+            routing = {"auth": "public_or_jwt_validator"}
+            with self._mock_request(authorization=None) as request:
+                self.env["ir.http"]._authenticate_explicit(routing)
+                self.assertFalse(hasattr(request, "jwt_payload"))
+            authorization = "Bearer " + self._create_token()
+            with self._mock_request(authorization=authorization) as request:
+                self.env["ir.http"]._authenticate_explicit(routing)
+                self.assertEqual(request.jwt_payload["aud"], "me")
+
     def test_auth_method_valid_token_two_validators_one_bad_issuer(self):
         with (
             self._create_validator("validator2", issuer="http://other.issuer"),
