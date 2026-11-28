@@ -142,6 +142,10 @@ Contributors
 
 - Stéphane Bidoul <stephane.bidoul@acsone.eu>
 - Mohamed Alkobrosli <malkobrosly@kencove.com>
+- `Studio73 <https://www.studio73.es>`__:
+
+  - Pablo Cortés
+
 - Open2S (https://www.open2s.com.ec):
 
   - Danilo Moya <danilo.moya@open2s.com.ec>
