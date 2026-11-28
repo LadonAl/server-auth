@@ -79,7 +79,7 @@ class AuthJwtValidator(models.Model):
 
     next_validator_id = fields.Many2one(
         "auth.jwt.validator",
-        domain=Domain("id", "!=", id),
+        domain="[('id', '!=', id)]",
         help="Next validator to try if this one fails",
     )
 

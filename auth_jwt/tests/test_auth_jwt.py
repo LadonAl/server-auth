@@ -12,6 +12,7 @@ from odoo.exceptions import ValidationError
 from odoo.tests.common import TransactionCase
 from odoo.tools import mute_logger
 from odoo.tools.misc import DotDict
+from odoo.tools.safe_eval import safe_eval
 
 from ..exceptions import (
     AmbiguousJwtValidator,
@@ -492,3 +493,19 @@ class TestAuthMethod(TransactionCase):
             mute_logger("odoo.addons.auth_jwt.models.auth_jwt_validator"),
         ):
             validator._get_jwt_cookie_secret()
+
+    def test_next_validator_domain(self):
+        # the client evaluates the domain with the id of the record: it must
+        # reach it as a string, not be computed when the class is defined
+        Validator = self.env["auth.jwt.validator"]
+        domain = Validator.fields_get(["next_validator_id"])["next_validator_id"][
+            "domain"
+        ]
+        self.assertIsInstance(domain, str)
+        with (
+            self._create_validator("validator") as validator,
+            self._create_validator("other") as other,
+        ):
+            domain = safe_eval(domain, {"id": validator.id})
+            found = Validator.search([("id", "in", (validator | other).ids), *domain])
+            self.assertEqual(found, other)
