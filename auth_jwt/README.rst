@@ -135,7 +135,6 @@ Authors
 -------
 
 * ACSONE SA/NV
-* Open2S
 
 Contributors
 ------------

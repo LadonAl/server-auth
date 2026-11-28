@@ -6,7 +6,7 @@
     "summary": "JWT bearer token authentication.",
     "version": "20.0.1.0.0",
     "license": "LGPL-3",
-    "author": "ACSONE SA/NV, Open2S, Odoo Community Association (OCA)",
+    "author": "ACSONE SA/NV,Odoo Community Association (OCA)",
     "maintainers": ["sbidoul"],
     "website": "https://github.com/OCA/server-auth",
     "depends": ["base"],
